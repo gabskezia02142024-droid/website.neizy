@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Auto Load ASCII</title>
+</head>
+
+<body style="background: #111; color: #eee; text-align: center;">
+
+    <div id="asc11-container" style="
+        background: #000;
+        font-family: monospace;
+        font-size: 7px;
+        line-height: 0.7;
+        letter-spacing: -1px; 
+        white-space: pre;
+        display: inline-block;
+        padding: 50px;">
+        Loading...
+    </div>
+
+    <canvas id="canvas" style="display: none;"></canvas>
+
+    <script>
+        const container = document.getElementById('asc11-container');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const myWord = "ILOVEYOU"; 
+
+        // 1. Create the image object
+        const img = new Image();
+        
+        // 2. This is the file name in the SAME FOLDER as this HTML file
+        img.src = 'photo.jpg'; 
+        
+        // 3. When image loads, run the generator automatically
+        img.onload = function () {
+            generateTextArt(img);
+        };
+
+        function generateTextArt(img) {
+            const width = 120; 
+            const scaleFactor = img.height / img.width;
+            const height = Math.floor(width * scaleFactor * 0.6);
+
+            canvas.width = width;
+            canvas.height = height;
+            
+            ctx.drawImage(img, 0, 0, width, height);
+            const imageData = ctx.getImageData(0, 0, width, height);
+            const data = imageData.data;
+            
+            let html = "";
+            let charIndex = 0;
+
+            for (let y = 0; y < height; y++) {
+                for (let x = 0; x < width; x++) {
+                    const offset = (y * width + x) * 4;
+                    const r = data[offset];
+                    const g = data[offset + 1];
+                    const b = data[offset + 2];
+                    const avg = (r + g + b) / 3;
+
+                    const char = myWord[charIndex % myWord.length];
+                    charIndex++;
+
+                    // Color logic for the trend look
+                    if (avg < 20) {
+                         html += `<span style="color:rgb(20,20,20)">${char}</span>`;
+                    } else {
+                         html += `<span style="color:rgb(${r},${g},${b})">${char}</span>`;
+                    }
+                }
+                html += "<br>";
+            }
+            container.innerHTML = html;
+        }
+    </script>
+</body> 
+</html>
